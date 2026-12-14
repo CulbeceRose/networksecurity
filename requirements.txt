@@ -4,4 +4,5 @@ numpy
 pymango
 certifi
 dotenv
+scikit-learn
 -e .
