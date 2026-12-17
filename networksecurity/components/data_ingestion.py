@@ -25,13 +25,15 @@ class DataIngestion:
 
     def export_collection_as_dataframe(self):
         try:
+            if not MONGO_DB_URL:
+                raise ValueError("MONGO_URI environment variable is not set")
             database_name = self.data_ingestion_config.database_name
             collection_name = self.data_ingestion_config.collection_name
-            self.mongo_client = pymongo.MongoClient(MONGO_DB_URL)
-            collection = self.mongo_client[database_name][collection_name]
-
-            df = pd.DataFrame(list(collection.find()))
-            self.mongo_client.close()
+            with pymongo.MongoClient(MONGO_DB_URL) as mongo_client:
+                collection = mongo_client[database_name][collection_name]
+                df = pd.DataFrame(list(collection.find()))
+            if df.empty:
+                raise ValueError(f"Collection '{database_name}.{collection_name}' is empty")
             if "_id" in df.columns.to_list():
                 df = df.drop(columns=["_id"])
 

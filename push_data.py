@@ -24,7 +24,7 @@ class NetworkDataExtract():
         except Exception as e:
             raise NetworkSecurityException(e, sys)
 
-    def cv_to_json_convertor(self, file_path):
+    def csv_to_json_convertor(self, file_path):
         try:
             data = pd.read_csv(file_path)
             data = data.reset_index(drop=True)
@@ -36,15 +36,16 @@ class NetworkDataExtract():
 
     def insert_data_mongodb(self, records, db, collection):
         try:
+            if not mongo_uri:
+                raise ValueError("MONGO_URI environment variable is not set")
             self.db = db
             self.collection = collection
             self.records = records
 
-            self.mongo_client = MongoClient(mongo_uri)
-            self.db = self.mongo_client[self.db]
-
-            self.collection = self.db[self.collection]
-            self.collection.insert_many(self.records)
+            with MongoClient(mongo_uri, tlsCAFile=ca) as self.mongo_client:
+                self.db = self.mongo_client[self.db]
+                self.collection = self.db[self.collection]
+                self.collection.insert_many(self.records)
             return(len(self.records))
 
         except Exception as e:
@@ -55,6 +56,6 @@ if __name__ == '__main__':
     DB = "DB"
     Collection = "NetworkData"
     networkobj = NetworkDataExtract()
-    records = networkobj.cv_to_json_convertor(file_path=FILE_PATH)
+    records = networkobj.csv_to_json_convertor(file_path=FILE_PATH)
     no_of_records = networkobj.insert_data_mongodb(records, DB, Collection)
     print(no_of_records)

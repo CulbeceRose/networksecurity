@@ -1,8 +1,10 @@
 python-dotenv
 pandas
 numpy
-pymango
+pymongo
 certifi
-dotenv
 scikit-learn
+dill
+PyYAML
+scipy
 -e .

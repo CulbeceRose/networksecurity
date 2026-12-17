@@ -1,4 +1,7 @@
 .venv
 .env
-Artifacs/
+Artifacts/
 logs/
+__pycache__/
+*.py[cod]
+*.egg-info/
